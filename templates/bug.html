@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Bug {{ bug.id }}: {{ bug.title }}{% endblock %}
+{% block main %}
+<p><a href="{{ url_for('home') }}">Back to all bugs</a></p>
+<h1>{{ bug.title }}</h1>
+<p>Bug {{ bug.id }}, <span class="tag {{ bug.severity|lower }}">{{ bug.severity }}</span> {{ bug.status }},
+  {{ "assigned to " ~ bug.assignee if bug.assignee else "not assigned yet" }}</p>
+<section class="card">
+  <h2>Steps to reproduce</h2><p class="text">{{ bug.steps }}</p>
+  <div class="pair">
+    <div><h2>Expected result</h2><p class="text">{{ bug.expected or "Not given" }}</p></div>
+    <div><h2>Actual result</h2><p class="text">{{ bug.actual or "Not given" }}</p></div>
+  </div>
+  <div class="actions">
+    <a class="button" href="{{ url_for('edit_bug', bug_id=bug.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('delete_bug', bug_id=bug.id) }}" id="delete"><button class="danger">Delete</button></form>
+  </div>
+</section>
+<h2>Comments</h2>
+{% for c in comments %}<p class="card text">{{ c.body }}<br><small>{{ c.created_at }} UTC</small></p>{% else %}<p>No comments yet.</p>{% endfor %}
+<form method="post" action="{{ url_for('comment', bug_id=bug.id) }}" class="card">
+  <label>Add a comment <textarea name="body" rows="3" required></textarea></label>
+  <div class="actions"><button>Add comment</button></div>
+</form>
+{% endblock %}

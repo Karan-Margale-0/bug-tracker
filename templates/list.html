@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Bugs</h1>
+<nav class="counts" aria-label="Bugs by status">
+  {% for status, total in counts.items() %}
+  <a href="{{ url_for('home', status=status) }}" {% if filters.status == status %}aria-current="true"{% endif %}>
+    <strong data-total="{{ status }}">{{ total }}</strong> {{ status }}
+  </a>
+  {% endfor %}
+</nav>
+
+<form class="filters" id="filters">
+  <label>Search <input type="search" name="search" value="{{ filters.search }}"></label>
+  <label>Status
+    <select name="status"><option value="">All</option>
+      {% for s in statuses %}<option {% if s == filters.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label>Severity
+    <select name="severity"><option value="">All</option>
+      {% for s in severities %}<option {% if s == filters.severity %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <button>Filter</button>
+</form>
+
+{% if bugs %}
+<table>
+  <thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Status</th><th>Assigned to</th></tr></thead>
+  <tbody>
+    {% for bug in bugs %}
+    <tr>
+      <td data-label="ID">{{ bug.id }}</td>
+      <td data-label="Title"><a href="{{ url_for('bug_page', bug_id=bug.id) }}">{{ bug.title }}</a></td>
+      <td data-label="Severity"><span class="tag {{ bug.severity|lower }}">{{ bug.severity }}</span></td>
+      <td data-label="Status">
+        <select class="quick-status" data-id="{{ bug.id }}" aria-label="Status of bug {{ bug.id }}">
+          {% for s in statuses %}<option {% if s == bug.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+      </td>
+      <td data-label="Assigned to">{{ bug.assignee or "Nobody yet" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% elif filters.search or filters.status or filters.severity %}
+<p class="empty">No bugs match these filters. <a href="{{ url_for('home') }}">Show all bugs</a></p>
+{% else %}
+<p class="empty">No bugs yet. <a href="{{ url_for('new_bug') }}">Report the first one</a></p>
+{% endif %}
+<p id="message" role="status"></p>
+{% endblock %}

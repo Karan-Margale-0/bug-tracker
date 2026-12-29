@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% macro error(name) %}{% if errors[name] %}<span class="error">{{ errors[name] }}</span>{% endif %}{% endmacro %}
+{% block title %}{{ heading }}{% endblock %}
+{% block main %}
+<h1>{{ heading }}</h1>
+<form method="post" class="card" novalidate>
+  <label>Title <input name="title" value="{{ bug.title }}" maxlength="120" required>{{ error("title") }}</label>
+  <label>Steps to reproduce <textarea name="steps" rows="5" required>{{ bug.steps }}</textarea>{{ error("steps") }}</label>
+  <div class="pair">
+    <label>Expected result <textarea name="expected" rows="3">{{ bug.expected }}</textarea></label>
+    <label>Actual result <textarea name="actual" rows="3">{{ bug.actual }}</textarea></label>
+  </div>
+  <div class="pair">
+    <label>Severity <select name="severity">
+      {% for s in severities %}<option {% if s == bug.severity %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>{{ error("severity") }}</label>
+    <label>Status <select name="status">
+      {% for s in statuses %}<option {% if s == bug.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>{{ error("status") }}</label>
+  </div>
+  <label>Assigned to <input name="assignee" value="{{ bug.assignee }}"></label>
+  <div class="actions">
+    <button>Save bug</button>
+    <a href="{{ url_for('bug_page', bug_id=bug_id) if bug_id else url_for('home') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
